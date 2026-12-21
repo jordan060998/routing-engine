@@ -6,6 +6,7 @@ dist/
 build/
 .venv/
 venv/
+tmp/
 
 # Pruebas y cachés locales
 .pytest_cache/
