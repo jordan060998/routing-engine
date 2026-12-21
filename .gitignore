@@ -1,0 +1,16 @@
+# Entornos virtuales y compilación Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Pruebas y cachés locales
+.pytest_cache/
+.coverage
+
+# Datos pesados o grafos generados en pruebas locales
+*.graphml
+.ipynb_checkpoints/

@@ -1,0 +1,45 @@
+# Reexporta la fachada, los casos de uso y los contratos públicos de la capa de aplicación
+from routing_engine.application.engine import RoutingEngine
+from routing_engine.application.ports import (
+    EDGE_LENGTH_M,
+    EDGE_NAME,
+    EDGE_ROAD_TYPE,
+    NODE_LAT,
+    NODE_LON,
+    NetworkProvider,
+    PathResult,
+    RoadNetwork,
+    RouteStrategy,
+    RoutingService,
+    SnapMatch,
+    WeightFunction,
+    build_path_result,
+    edge_cost,
+    edge_travel_time_min,
+    get_node_coordinate,
+    make_weight_function,
+)
+from routing_engine.application.use_cases import CalculateRoute, GenerateMatrices
+
+__all__ = [
+    "CalculateRoute",
+    "EDGE_LENGTH_M",
+    "EDGE_NAME",
+    "EDGE_ROAD_TYPE",
+    "GenerateMatrices",
+    "NODE_LAT",
+    "NODE_LON",
+    "NetworkProvider",
+    "PathResult",
+    "RoadNetwork",
+    "RouteStrategy",
+    "RoutingEngine",
+    "RoutingService",
+    "SnapMatch",
+    "WeightFunction",
+    "build_path_result",
+    "edge_cost",
+    "edge_travel_time_min",
+    "get_node_coordinate",
+    "make_weight_function",
+]
