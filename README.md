@@ -192,12 +192,14 @@ time_matrix = engine.time_matrices({"A": point_a, "B": point_b})
 - `travel_time_min` contains minutes.
 - Both matrices in a result describe the paths selected for that result's `criterion`.
 - `snap_reports` records the snapped coordinate and adjustment distance for every input point.
+- Pairs without a directed route have `math.inf` costs and `reachable=False`; a completely disconnected point raises `NoRouteFoundError`.
 
 Use the public accessors for named lookups:
 
 ```python
 matrix.get_distance("A", "B")
 matrix.get_time("A", "B")
+matrix.is_reachable("A", "B")
 ```
 
 ## OpenStreetMap provider

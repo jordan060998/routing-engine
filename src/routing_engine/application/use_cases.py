@@ -1,3 +1,4 @@
+import math
 from collections.abc import Mapping
 
 from routing_engine.application.ports import (
@@ -125,6 +126,13 @@ class GenerateMatrices:
         # Evita correr Dijkstra dos veces si dos puntos distintos comparten esquina
         unique_nodes = tuple(dict.fromkeys(node_ids))
 
+        for node_id in unique_nodes:
+            if self._network.in_degree(node_id) == 0 and self._network.out_degree(node_id) == 0:
+                point_id = point_ids[node_ids.index(node_id)]
+                raise NoRouteFoundError(
+                    f"Point {point_id!r} is completely disconnected from the network."
+                )
+
         paths_by_origin = {
             origin_node: strategy.find_paths_from_source(
                 network=self._network,
@@ -138,30 +146,36 @@ class GenerateMatrices:
 
         dist_rows: list[tuple[float, ...]] = []
         time_rows: list[tuple[float, ...]] = []
+        reachable_rows: list[tuple[bool, ...]] = []
 
         for i, src_id in enumerate(point_ids):
             src_node = node_ids[i]
             reachable = paths_by_origin[src_node]
             d_row: list[float] = []
             t_row: list[float] = []
+            reachable_row: list[bool] = []
 
             for j, dst_id in enumerate(point_ids):
                 dst_node = node_ids[j]
                 if i == j or src_node == dst_node:
                     d_row.append(0.0)
                     t_row.append(0.0)
+                    reachable_row.append(True)
                     continue
 
                 path = reachable.get(dst_node)
                 if path is None:
-                    raise NoRouteFoundError(
-                        f"No valid directed route from {src_id!r} to {dst_id!r}."
-                    )
-                d_row.append(path.distance_m)
-                t_row.append(path.travel_time_min)
+                    d_row.append(math.inf)
+                    t_row.append(math.inf)
+                    reachable_row.append(False)
+                else:
+                    d_row.append(path.distance_m)
+                    t_row.append(path.travel_time_min)
+                    reachable_row.append(True)
 
             dist_rows.append(tuple(d_row))
             time_rows.append(tuple(t_row))
+            reachable_rows.append(tuple(reachable_row))
 
         return RoutingMatrix(
             criterion=criterion,
@@ -169,4 +183,5 @@ class GenerateMatrices:
             distance_m=tuple(dist_rows),
             travel_time_min=tuple(time_rows),
             snap_reports=snap_reports,
+            reachable=tuple(reachable_rows),
         )

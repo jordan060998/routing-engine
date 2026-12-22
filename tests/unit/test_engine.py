@@ -1,4 +1,5 @@
 import ast
+import math
 from pathlib import Path
 
 import pytest
@@ -163,11 +164,33 @@ class TestRoutingEngine:
             ),
             strategy=DijkstraStrategy(),
         )
+        matrix = disconnected_engine.time_matrices(
+            {
+                0: Coordinate(lat=-8.080, lon=-79.000),
+                1: Coordinate(lat=-8.081, lon=-79.001),
+            }
+        )
+        assert matrix.is_reachable(0, 1)
+        assert not matrix.is_reachable(1, 0)
+        assert matrix.get_distance(1, 0) == math.inf
+        assert matrix.get_time(1, 0) == math.inf
+
+    def test_completely_disconnected_point_raises(self) -> None:
+        disconnected_engine = RoutingEngine(
+            provider=SyntheticNetworkProvider(
+                nodes=(
+                    SyntheticNode("A", Coordinate(lat=-8.080, lon=-79.000)),
+                    SyntheticNode("Z", Coordinate(lat=-8.090, lon=-79.010)),
+                ),
+                edges=(),
+            ),
+            strategy=DijkstraStrategy(),
+        )
         with pytest.raises(NoRouteFoundError):
             disconnected_engine.time_matrices(
                 {
-                    0: Coordinate(lat=-8.080, lon=-79.000),
-                    1: Coordinate(lat=-8.081, lon=-79.001),
+                    "A": Coordinate(lat=-8.080, lon=-79.000),
+                    "Z": Coordinate(lat=-8.090, lon=-79.010),
                 }
             )
 

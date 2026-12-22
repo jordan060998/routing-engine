@@ -139,6 +139,7 @@ class TestDomainModels:
         )
         assert matrix.get_distance("base", 1) == 450.0
         assert matrix.get_time(1, "base") == 1.2
+        assert matrix.is_reachable("base", 1)
 
         with pytest.raises(InvalidMatrixInputError):
             RoutingMatrix(

@@ -144,6 +144,7 @@ class RoutingMatrix:
     distance_m: tuple[tuple[float, ...], ...]
     travel_time_min: tuple[tuple[float, ...], ...]
     snap_reports: tuple[SnapReport, ...] = ()
+    reachable: tuple[tuple[bool, ...], ...] = ()
 
     def __post_init__(self) -> None:
         size = len(self.point_ids)
@@ -158,6 +159,32 @@ class RoutingMatrix:
                 raise InvalidMatrixInputError(
                     f"Matrix '{name}' must have shape {size}x{size}."
                 )
+            for row in matrix:
+                if any(not math.isfinite(value) and value != math.inf for value in row):
+                    raise InvalidMatrixInputError(
+                        f"Matrix '{name}' contains an invalid non-finite value."
+                    )
+
+        if not self.reachable:
+            reachable = tuple(
+                tuple(
+                    i == j
+                    or (
+                        math.isfinite(self.distance_m[i][j])
+                        and math.isfinite(self.travel_time_min[i][j])
+                    )
+                    for j in range(size)
+                )
+                for i in range(size)
+            )
+            object.__setattr__(self, "reachable", reachable)
+        elif (
+            len(self.reachable) != size
+            or any(len(row) != size for row in self.reachable)
+        ):
+            raise InvalidMatrixInputError(
+                f"Matrix 'reachable' must have shape {size}x{size}."
+            )
 
     def get_distance(self, origin_id: PointId, destination_id: PointId) -> float:
         i = self.point_ids.index(origin_id)
@@ -168,3 +195,8 @@ class RoutingMatrix:
         i = self.point_ids.index(origin_id)
         j = self.point_ids.index(destination_id)
         return self.travel_time_min[i][j]
+
+    def is_reachable(self, origin_id: PointId, destination_id: PointId) -> bool:
+        i = self.point_ids.index(origin_id)
+        j = self.point_ids.index(destination_id)
+        return self.reachable[i][j]
