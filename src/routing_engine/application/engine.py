@@ -1,4 +1,4 @@
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 from routing_engine.application.ports import (
     NetworkProvider,
@@ -7,6 +7,7 @@ from routing_engine.application.ports import (
     RoutingService,
 )
 from routing_engine.application.use_cases import CalculateRoute, GenerateMatrices
+from routing_engine.domain.exceptions import RoutingEngineError
 from routing_engine.domain.models import (
     Coordinate,
     OptimizationCriterion,
@@ -72,6 +73,45 @@ class RoutingEngine(RoutingService):
             criterion=OptimizationCriterion.TIME,
             strategy=self._strategy,
             profile=self._profile,
+        )
+
+    def route_through(
+        self,
+        points: Sequence[Coordinate],
+        criterion: OptimizationCriterion,
+    ) -> Route:
+        if len(points) < 2:
+            raise ValueError("At least two points are required to build a route.")
+        if criterion == OptimizationCriterion.DISTANCE:
+            route_between = self.shortest_route
+        elif criterion == OptimizationCriterion.TIME:
+            route_between = self.fastest_route
+        else:
+            raise RoutingEngineError(f"Unsupported optimization criterion: {criterion!r}")
+
+        coordinates: list[Coordinate] = []
+        distance_m = 0.0
+        travel_time_min = 0.0
+        origin_snap_m = 0.0
+        destination_snap_m = 0.0
+        for index, (origin, destination) in enumerate(zip(points, points[1:])):
+            route = route_between(origin, destination)
+            coordinates.extend(route.coordinates if index == 0 else route.coordinates[1:])
+            distance_m += route.distance_m
+            travel_time_min += route.travel_time_min
+            if index == 0:
+                origin_snap_m = route.origin_snap_m
+            destination_snap_m = route.destination_snap_m
+
+        return Route(
+            origin=points[0],
+            destination=points[-1],
+            criterion=criterion,
+            distance_m=distance_m,
+            travel_time_min=travel_time_min,
+            coordinates=tuple(coordinates),
+            origin_snap_m=origin_snap_m,
+            destination_snap_m=destination_snap_m,
         )
 
     def distance_matrices(self, points: Mapping[PointId, Coordinate]) -> RoutingMatrix:

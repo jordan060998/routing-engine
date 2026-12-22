@@ -76,6 +76,57 @@ class TestRoutingEngine:
         assert shortest.distance_m == pytest.approx(400.0)
         assert fastest.travel_time_min == pytest.approx(1.2)
 
+    def test_route_through_uses_criterion_and_joins_consecutive_routes(self) -> None:
+        engine, coords = _build_engine()
+        ordered_points = (coords["A"], coords["D"], coords["B"])
+
+        shortest = engine.route_through(
+            ordered_points,
+            criterion=OptimizationCriterion.DISTANCE,
+        )
+        fastest = engine.route_through(
+            ordered_points,
+            criterion=OptimizationCriterion.TIME,
+        )
+
+        assert shortest.coordinates == (
+            coords["A"],
+            coords["D"],
+            coords["A"],
+            coords["B"],
+        )
+        assert fastest.coordinates == (
+            coords["A"],
+            coords["B"],
+            coords["C"],
+            coords["D"],
+            coords["A"],
+            coords["B"],
+        )
+        assert shortest.origin == coords["A"]
+        assert shortest.destination == coords["B"]
+        assert shortest.criterion == OptimizationCriterion.DISTANCE
+        assert shortest.distance_m == pytest.approx(1100.0)
+        assert shortest.travel_time_min == pytest.approx(
+            engine.shortest_route(coords["A"], coords["D"]).travel_time_min
+            + engine.shortest_route(coords["D"], coords["B"]).travel_time_min
+        )
+        assert fastest.criterion == OptimizationCriterion.TIME
+        assert fastest.distance_m == pytest.approx(1300.0)
+        assert fastest.travel_time_min == pytest.approx(
+            engine.fastest_route(coords["A"], coords["D"]).travel_time_min
+            + engine.fastest_route(coords["D"], coords["B"]).travel_time_min
+        )
+
+    def test_route_through_requires_at_least_two_points(self) -> None:
+        engine, coords = _build_engine()
+
+        with pytest.raises(ValueError, match="At least two points"):
+            engine.route_through(
+                (coords["A"],),
+                criterion=OptimizationCriterion.DISTANCE,
+            )
+
     def test_same_snapped_node_returns_zero_cost_route(self) -> None:
         engine, coords = _build_engine()
         near_a = Coordinate(lat=-8.08005, lon=-79.00005)

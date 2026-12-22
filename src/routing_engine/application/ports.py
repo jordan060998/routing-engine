@@ -188,6 +188,14 @@ class RoutingService(ABC):
         """Return the optimal route minimizing travel time (min) with its real distance."""
 
     @abstractmethod
+    def route_through(
+        self,
+        points: Sequence[Coordinate],
+        criterion: OptimizationCriterion,
+    ) -> Route:
+        """Return the route through points in the given order."""
+
+    @abstractmethod
     def distance_matrices(self, points: Mapping[PointId, Coordinate]) -> RoutingMatrix:
         """Return consistent distance and time matrices over shortest paths."""
 

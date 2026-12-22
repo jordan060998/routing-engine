@@ -156,6 +156,20 @@ fastest = engine.fastest_route(origin, destination)
 - A route reports both distance and travel time. These values describe the same selected path.
 - Routing is performed on a directed `nx.MultiDiGraph`, so a valid route in one direction does not imply a valid reverse route.
 
+To trace an already ordered sequence of points, select the optimization criterion for each consecutive pair:
+
+```python
+from routing_engine import OptimizationCriterion
+
+route = engine.route_through(
+    (origin, stop, destination),
+    criterion=OptimizationCriterion.TIME,
+)
+coordinates = route.coordinates
+```
+
+`route_through` returns a `Route` with the full polyline in `coordinates`, including intermediate road-network nodes, and aggregated distance and travel time. Its origin and destination are the first and last input points. It does not choose the visit order. At least two points are required, and a pair with no valid directed route raises `NoRouteFoundError`.
+
 ### Travel-time calculation
 
 Travel time is calculated per edge using:
