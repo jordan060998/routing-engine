@@ -58,3 +58,4 @@ print(route.travel_time_min)
 ## Documentation
 
 - [Usage guide](docs/usage.md)
+- [Documentation index](docs/index.md)
