@@ -23,13 +23,13 @@ This guide covers installing `routing-engine` in another Python project and usin
 
 ## 1. Requirements and installation
 
-The package requires Python 3.10 or newer. Install the current GitHub release, `v0.1.0`, for a reproducible version:
+The package requires Python 3.10 or newer. Install the current GitHub release, `v0.1.1`, for a reproducible version:
 
 ```bash
-python -m pip install "routing-engine @ git+https://github.com/jordan060998/routing-engine.git@v0.1.0"
+python -m pip install "routing-engine @ git+https://github.com/jordan060998/routing-engine.git@v0.1.1"
 ```
 
-To install a different release, replace `v0.1.0` with another existing tag. To install the latest development code from the default branch instead, omit the tag; that code can change over time:
+To install a different release, replace `v0.1.1` with another existing tag. To install the latest development code from the default branch instead, omit the tag; that code can change over time:
 
 ```bash
 python -m pip install "routing-engine @ git+https://github.com/jordan060998/routing-engine.git"
@@ -38,7 +38,7 @@ python -m pip install "routing-engine @ git+https://github.com/jordan060998/rout
 The OpenStreetMap provider requires optional dependencies. Install them with the `osm` extra, including when loading an existing GraphML cache:
 
 ```bash
-python -m pip install "routing-engine[osm] @ git+https://github.com/jordan060998/routing-engine.git@v0.1.0"
+python -m pip install "routing-engine[osm] @ git+https://github.com/jordan060998/routing-engine.git@v0.1.1"
 ```
 
 ### 1.1. Add OSM later without changing the installed engine
