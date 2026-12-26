@@ -12,21 +12,21 @@ The core package uses NetworkX and includes a synthetic network provider. OpenSt
 
 ## Installation
 
-Install the package from the repository's default branch:
+Install the current release, `v0.1.0`, from GitHub:
 
 ```bash
-python -m pip install "routing-engine @ git+https://github.com/jordan060998/routing-engine.git"
+python -m pip install "routing-engine @ git+https://github.com/jordan060998/routing-engine.git@v0.1.0"
 ```
 
-To install OpenStreetMap support:
+To install the same release with OpenStreetMap support:
 
 ```bash
-python -m pip install "routing-engine[osm] @ git+https://github.com/jordan060998/routing-engine.git"
+python -m pip install "routing-engine[osm] @ git+https://github.com/jordan060998/routing-engine.git@v0.1.0"
 ```
 
-If you need to add OSM later without changing the installed engine revision, follow the [Usage guide](docs/usage.md#11-add-osm-later-without-changing-the-installed-engine): reuse the original tag, or recover the commit for an untagged Git install.
+If you need to add OSM later, check the installed version and use the matching release tag with `[osm]`. The [Usage guide](docs/usage.md#11-add-osm-later-without-changing-the-installed-engine) also explains how to preserve an exact untagged Git commit if needed.
 
-For versioned installs, append an existing release tag to the Git URL.
+To install the latest development code instead, omit `@v0.1.0`; that follows the default branch and can change over time.
 
 ## Quick start
 

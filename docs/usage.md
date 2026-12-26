@@ -23,51 +23,59 @@ This guide covers installing `routing-engine` in another Python project and usin
 
 ## 1. Requirements and installation
 
-The package requires Python 3.10 or newer. Install the latest version from GitHub:
+The package requires Python 3.10 or newer. Install the current GitHub release, `v0.1.0`, for a reproducible version:
+
+```bash
+python -m pip install "routing-engine @ git+https://github.com/jordan060998/routing-engine.git@v0.1.0"
+```
+
+To install a different release, replace `v0.1.0` with another existing tag. To install the latest development code from the default branch instead, omit the tag; that code can change over time:
 
 ```bash
 python -m pip install "routing-engine @ git+https://github.com/jordan060998/routing-engine.git"
 ```
 
-To install a specific release tag, replace `vX.Y.Z` with a tag that exists in the repository:
-
-```bash
-python -m pip install "routing-engine @ git+https://github.com/jordan060998/routing-engine.git@vX.Y.Z"
-```
-
 The OpenStreetMap provider requires optional dependencies. Install them with the `osm` extra, including when loading an existing GraphML cache:
 
 ```bash
-python -m pip install "routing-engine[osm] @ git+https://github.com/jordan060998/routing-engine.git"
+python -m pip install "routing-engine[osm] @ git+https://github.com/jordan060998/routing-engine.git@v0.1.0"
 ```
 
 ### 1.1. Add OSM later without changing the installed engine
 
-If the package was installed from a tag, install `[osm]` from that **same tag** in the same Python environment. The selected tag must contain the `osm` extra in its `pyproject.toml`.
+First check the installed package version in the same Python environment:
 
 ```bash
-python -m pip install "routing-engine[osm] @ git+https://github.com/jordan060998/routing-engine.git@vX.Y.Z"
+python -m pip show routing-engine
 ```
 
-If it was installed from an untagged Git branch and that branch has since advanced, do not rerun the unpinned command above if you need to keep the old code: it points to the branch's current revision. Pip records the original Git commit in the installed package metadata. Inspect it with:
+Use the `Version` value to select the matching release tag, then install `[osm]` from that tag. For example, if the installed version is `0.1.0` and the repository has a `v0.1.0` tag:
+
+```bash
+python -m pip install "routing-engine[osm] @ git+https://github.com/jordan060998/routing-engine.git@v0.1.0"
+```
+
+Run this in the same Python environment. The tag must exist and its `pyproject.toml` must declare the `osm` extra. This installs the tagged release snapshot; it does not necessarily preserve untagged commits that may have been present in a development-branch installation.
+
+If you installed from an untagged Git branch and need to preserve its exact commit rather than switch to the matching release tag, pip records the original commit in `direct_url.json`. Inspect it with:
 
 ```bash
 python -c "import importlib.metadata as m; print(m.distribution('routing-engine').read_text('direct_url.json'))"
 ```
 
-Use the `commit_id` from the output to request the OSM extra from that exact revision:
+Use the recorded `commit_id` in the installation URL:
 
 ```bash
 python -m pip install "routing-engine[osm] @ git+https://github.com/jordan060998/routing-engine.git@COMMIT_ID"
 ```
 
-Replace `COMMIT_ID` with the recorded hash. This preserves the engine source revision while asking pip to install its OSM dependencies. The selected commit must define the `osm` extra. If `direct_url.json` is unavailable, or that old commit does not define the extra, install the OSM dependencies directly instead:
+Replace `COMMIT_ID` with the recorded hash. This selected commit must define the `osm` extra. If the metadata is unavailable, or the old commit does not define the extra, install the OSM dependencies directly instead:
 
 ```bash
 python -m pip install osmnx geopandas
 ```
 
-That leaves the installed `routing-engine` source version in place, though pip may adjust shared dependencies to satisfy package requirements.
+This adds the OSM dependencies without requesting a different `routing-engine` source revision, though pip may adjust shared dependencies to satisfy package requirements.
 
 The distribution name is `routing-engine`; its import package is `routing_engine`.
 
