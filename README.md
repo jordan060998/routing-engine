@@ -2,7 +2,7 @@
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-A modular, provider-agnostic road routing engine for Python. It provides point-to-point routing and distance or travel-time matrices through a stable API based on `Coordinate(latitude, longitude)`.
+A modular, provider-agnostic road routing engine for Python. It provides point-to-point routing and distance or travel-time matrices through a stable API based on `Coordinate(lat, lon)`.
 
 The core package uses NetworkX and includes a synthetic network provider. OpenStreetMap support is available as an optional extra.
 
@@ -24,7 +24,9 @@ To install OpenStreetMap support:
 python -m pip install "routing-engine[osm] @ git+https://github.com/jordan060998/routing-engine.git"
 ```
 
-For versioned installs, append a tag such as `@v0.1.0` to the Git URL.
+If you need to add OSM later without changing the installed engine revision, follow the [Usage guide](docs/usage.md#11-add-osm-later-without-changing-the-installed-engine): reuse the original tag, or recover the commit for an untagged Git install.
+
+For versioned installs, append an existing release tag to the Git URL.
 
 ## Quick start
 
